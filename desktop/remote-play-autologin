@@ -1,0 +1,17 @@
+#!/bin/bash
+# Runs before SDDM. Enables autologin for this boot only if the Pi says it
+# started the PC (Wake-on-LAN or reboot from the page / Steam Deck).
+CONF=/etc/sddm.conf.d/autologin.conf
+rm -f "$CONF"
+. /etc/remote-play/autologin.conf  # PI_HOST, AUTOLOGIN_USER, AUTOLOGIN_SESSION
+TOKEN=$(cat /etc/remote-play/token)
+for i in $(seq 1 15); do
+    r=$(curl -fsS -m 2 -H "Authorization: Bearer $TOKEN" http://$PI_HOST:8091/boot-check 2>/dev/null) && break
+    sleep 1
+done
+if [[ "$r" == *'"autologin":true'* ]]; then
+    printf '[Autologin]\nUser=%s\nSession=%s\nRelogin=false\n' "$AUTOLOGIN_USER" "$AUTOLOGIN_SESSION" > "$CONF"
+    echo "Started by the Pi: autologin enabled for this boot"
+else
+    echo "Normal boot (pi answer: ${r:-none}): SDDM login screen"
+fi

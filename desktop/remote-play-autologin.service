@@ -1,0 +1,13 @@
+[Unit]
+Description=Autologin only when started remotely by the Pi
+Wants=network-online.target
+After=network-online.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/remote-play-autologin
+TimeoutStartSec=30
+
+[Install]
+WantedBy=graphical.target

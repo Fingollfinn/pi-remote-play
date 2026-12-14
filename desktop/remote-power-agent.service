@@ -1,0 +1,10 @@
+[Unit]
+Description=Remote power agent (status, display, power control for the Remote Play Pi)
+
+[Service]
+EnvironmentFile=%h/.config/remote-power/agent.env
+ExecStart=/usr/bin/python3 %h/.local/bin/remote-power-agent.py
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

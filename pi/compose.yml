@@ -1,0 +1,14 @@
+services:
+  remote-play:
+    build: .
+    container_name: remote-play
+    restart: unless-stopped
+    network_mode: host   # needed to broadcast the WoL packet on the LAN
+    env_file: .env
+    user: "1000:1000"    # so it can write ./logs (owned by the host user)
+    volumes:
+      - ./logs:/data
+      - /etc/localtime:/etc/localtime:ro
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

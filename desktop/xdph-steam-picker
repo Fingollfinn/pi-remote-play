@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Screen-share picker for xdg-desktop-portal-hyprland (see ~/.config/hypr/xdph.conf).
+# During a Steam Remote Play stream nobody is at the desktop to click the picker,
+# so while Steam's streaming sink exists, share the physical screen automatically.
+# Any other screen-share request gets the normal interactive picker.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+# One-shot grant: touch ~/.cache/xdph-grant-once before a request that needs it
+# (e.g. Steam asking for its persistent capture permission at startup).
+once="$HOME/.cache/xdph-grant-once"
+if [ -e "$once" ] || pactl list short sinks 2>/dev/null | grep -q steam-streaming-playback; then
+    rm -f "$once"
+    out=$(hyprctl monitors -j | jq -r '[.[] | select(.name | startswith("HEADLESS-") | not)][0].name')
+    if [ -n "$out" ] && [ "$out" != null ]; then
+        logger -t xdph-steam-picker "auto-sharing $out for Steam Remote Play"
+        echo "[SELECTION]r/screen:$out"
+        exit 0
+    fi
+fi
+exec hyprland-share-picker "$@"

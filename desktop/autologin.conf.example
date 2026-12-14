@@ -1,0 +1,4 @@
+# Copy to /etc/remote-play/autologin.conf (the token goes in /etc/remote-play/token, mode 600)
+PI_HOST=
+AUTOLOGIN_USER=
+AUTOLOGIN_SESSION=hyprland-uwsm
